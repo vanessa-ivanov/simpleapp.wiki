@@ -1,23 +1,43 @@
 # Build an image using github actions
 ### Create Workflow
 1. Go to your repository in github then go to Actions.
-2. Choose "Docker image" and click on configure
-![image](https://github.com/vanessa-ivanov/SimpleApp/assets/174342544/4e135c46-6398-42a4-8f11-7f866c7b4dfd)
-3. Commit changes
+2. Choose Java with Maven this should build your java application and create a jar file
+3. Than search for "Docker image" and add it to your workflow, it should look like this
+   ```
+   name: Docker Image CI
 
-### Create a JAR file
-1. In InteliJ IDEA go to File -> Project Structure and click Artifacts
-2. Under Output Layout click ont the + -> JAR -> From modules with dependencies...
+   on:
+     push:
+       branches: [ "main" ]
+     pull_request:
+       branches: [ "main" ]
 
-![image](https://github.com/vanessa-ivanov/SimpleApp/assets/174342544/d7ae5aae-33c3-40bc-a83d-6f47ab9f9bc7)
+   jobs:
 
-3. In the dialog that opens, click on main class then locate and add the file, click OK.
+     build:
+       runs-on: ubuntu-latest
 
-![image](https://github.com/vanessa-ivanov/SimpleApp/assets/174342544/7a70cf8d-f37e-4992-92db-e877b448fb44)
+       steps:
+       - uses: actions/checkout@v4
+       - name: Set up JDK 22
+         uses: actions/setup-java@v3
+         with:
+           java-version: '22'
+           distribution: 'temurin'
+           cache: maven
+       - name: Build with Maven
+         run: mvn clean package
+  
+     build-image:
 
-4. Back in the main menu -> Build -> Build Artifacts. Select .jar and click on build
+       runs-on: ubuntu-latest
 
-![image](https://github.com/vanessa-ivanov/SimpleApp/assets/174342544/38b45acf-16a2-4163-9400-5db34cfb6d81)
+       steps:
+       - uses: actions/checkout@v4
+       - name: Build the Docker image
+         run: docker build . --file Dockerfile --tag my-image-name:$(date +%s)
+   ```
+4. Commit changes
 
 ### Create Dockerfile
 1. Go to your repository on github and create new file and name it Dockerfile
@@ -26,14 +46,14 @@
 FROM openjdk:17
 EXPOSE 8080
 WORKDIR /SimpleApp
-ADD out/artifacts/simpleApp_jar/simpleApp.jar /simpleApp.jar
-ENTRYPOINT ["java", "-jar", "/simpleApp.jar"]
+COPY *.jar spring-boot-starter-parent.jar
+ENTRYPOINT ["java", "-jar", "spring-boot-starter-parent.jar"]
 ```
 **Explanation**
 * FROM: Creates a new image from base image (in this case openjdk:17)
 * EXPOSE: The Port on which the application is listening
 * WORKDIR: Your working directory
-* ADD: You can add local or remote files/ directories (simpleApp.jar)
+* COPY: Copys the jar file to spring-boot-starter-parent.jar
 * ENTRYPOINT: In order to specify default executable
 * (The Instructions musst be written in capital letters)
 3. Commit your work
