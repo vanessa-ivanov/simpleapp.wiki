@@ -369,6 +369,8 @@ public String userRegistrationInput(@ModelAttribute User user, Model model) {
 }
 ```
 
+DONT FORGET TO IMPORT USER!
+
 Ok here´s a short explanation of what you just saw:
 
 > We create a User class variable (user) with the given information from register
@@ -411,5 +413,45 @@ Now let´s create a user with the register informations:
 Now if you register a new user will be created and the user number goes up by +1 so you don´t overwrite user0 when you create a second account.
 
 I have to mention if you want to create 11 users which is simply not possible when the array length is only 10 you will just get an ArrayOutOfBoundException but we will fix it later.
+
+#### Bringing the user input back to HTML with Thymeleaf
+
+Ok this is more of an optional thing but it´s a really cool feature so I´ll explain it here.
+
+```
+@RequestMapping("/registerInput")
+    public String userRegistrationInput(@ModelAttribute User user, Model model) {
+        System.out.println(user.toString());
+        users[userNumber] = new User(user.getFname(),
+                                     user.getLname(),
+                                     user.getEmail(),
+                                     user.getPasswd(),
+                                     user.getDob(),
+                                     user.getGender()
+        );
+        model.addAttribute("firstname", user.getFname());
+        model.addAttribute("lastname", user.getLname());
+        userNumber += 1;
+        return "welcome";
+```
+
+Thats is why you need the Model class and variable.
+
+What it does is, it takes (in this example) the first and last name of the user and creates two model attributes named firstname and lastname which we will use in welcome.html.
+
+Ok now add the following in your welcome:
+```
+ <h4>Welcome user:</h4>
+ <h4 th:text=${firstname}>firstname</h4>
+ <h4 th:text=${lastname}>lastname</h4>
+``` 
+
+> Basically it replaces the firstname-title with whatever is in the firstname-module-attribute. Same with lastname.
+
+DONT FORGET TO IMPORT THE NEEDED THINGS!
+
+
+
+REST COMING SOON ... (How should it look like ... )
 
 
