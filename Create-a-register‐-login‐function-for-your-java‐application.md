@@ -355,7 +355,7 @@ public class User {
 Now let´s head back to the Index Controller
 
 
-##### Back to the IdexController
+##### Back to the IndexController
 
 First of all create a new html file named "welcome".
 
@@ -396,25 +396,25 @@ Now let´s create a user with the register informations:
 
 ```
 @RequestMapping("/registerInput")
-    public String userRegistrationInput(@ModelAttribute User user, Model model) {
-        users[userNumber] = new User(user.getFname(),
-                user.getLname(),
-                user.getEmail(),
-                user.getPasswd(),
-                user.getDob(),
-                user.getGender()
-        );
-        userNumber += 1;
-        System.out.println(user.toString());
-        return "welcome";
-    }
+public String userRegistrationInput(@ModelAttribute User user, Model model) {
+    users[userNumber] = new User(user.getFname(),
+        user.getLname(),
+        user.getEmail(),
+        user.getPasswd(),
+        user.getDob(),
+        user.getGender()
+    );
+    userNumber += 1;
+    System.out.println(user.toString());
+    return "welcome";
+}
 ```
 
 Now if you register a new user will be created and the user number goes up by +1 so you don´t overwrite user0 when you create a second account.
 
-I have to mention if you want to create 11 users which is simply not possible when the array length is only 10 you will just get an ArrayOutOfBoundException but we will fix it later.
+I have to mention if you want to create 11 users (which is simply not possible when the array length is only 10) you will just get an ArrayIndexOutOfBoundException, but we will fix that later.
 
-#### Bringing the user input back to HTML with Thymeleaf
+#### Bring the user input back to HTML with Thymeleaf
 
 Ok this is more of an optional thing but it´s a really cool feature so I´ll explain it here.
 
@@ -433,6 +433,7 @@ Ok this is more of an optional thing but it´s a really cool feature so I´ll ex
         model.addAttribute("lastname", user.getLname());
         userNumber += 1;
         return "welcome";
+    }
 ```
 
 Thats is why you need the Model class and variable.
@@ -440,6 +441,7 @@ Thats is why you need the Model class and variable.
 What it does is, it takes (in this example) the first and last name of the user and creates two model attributes named firstname and lastname which we will use in welcome.html.
 
 Ok now add the following in your welcome:
+
 ```
  <h4>Welcome user:</h4>
  <h4 th:text=${firstname}>firstname</h4>
@@ -448,10 +450,468 @@ Ok now add the following in your welcome:
 
 > Basically it replaces the firstname-title with whatever is in the firstname-module-attribute. Same with lastname.
 
-DONT FORGET TO IMPORT THE NEEDED THINGS!
+Now if you didn´t add Thymeleaf to your dependencies when you created the Springboot project it shouldn´t work.
+
+Try using this as your `html-tag`:
+
+```
+<html xmln:th=www.thymeleaf.org xmlns:xmln="http://www.w3.org/1999/xhtml" xmlns:th="http://www.w3.org/1999/xhtml" lang="en">
+```
+
+Here is how it should look like:
+
+<img width="400" alt="image" src="https://github.com/user-attachments/assets/cfc32fc6-1fa2-4112-8858-b8852bb8534d">
+
+<img width="400" alt="image" src="https://github.com/user-attachments/assets/e82e3f93-dc9c-436f-8c8c-e8f1e53472e5">
+
+And finally, that´s it for the register page.
+
+# STEP 5: Login page
+
+Let´s sum up what we have done already:
+
+1. You can choose if you want to register or login.
+
+2. You can input your data on a register page.
+
+3. You get redirected to a welcome page when you press submit.
+
+4. Your user gets stored in an array.
+
+5. Your data is used to display your name on the welcome page.
+
+***
+
+As you can see there are many things you have to do so you can register a new account, but how can you access your account after it has been created? That´s what leads us to the login.
+
+1. The login page is basically the same as the register page but much more simple. To login your accout you will just need to enter your email and your password. (that´s what your body should look like):
+
+```
+<body>
+<form action="loginInput" method="post">
+    <label for="logEmail">Email :</label> <br/>
+    <input type="email" name="logEmail" id="logEmail"/> <br/>
+
+    <label for="logPasswd">Password :</label> <br/>
+    <input type="password" name="logPasswd" id="logPasswd"/> <br/>
+    <button type="submit">Login</button>
+</form>
+</body>
+```
+
+2. Before we take a look at the IndexController let´s create a new LoginData class in the model package:
+
+<img width="200" alt="image" src="https://github.com/user-attachments/assets/0eed397a-e775-4046-868c-0a34fb1a6bf6">
+
+The content of this class is pretty similar to the User class except you just need an email and a password:
+
+```
+public class LoginData {
+    private String logEmail;
+    private String logPasswd;
+
+    public LoginData(String logEmail, String logPasswd) {
+        this.logEmail = logEmail;
+        this.logPasswd = logPasswd;
+    }
+
+    public String getLogEmail() {
+        return logEmail;
+    }
+    public void setLogEmail(String logEmail) {
+        this.logEmail = logEmail;
+    }
+    public String getLogPasswd() {
+        return logPasswd;
+    }
+    public void setLogPasswd(String logPasswd) {
+        this.logPasswd = logPasswd;
+    }
+}
+```
+
+As you might see most of the methods are not used and you could delete them. I won´t delete them now since we might need them later.
+
+3. Now the IndexController
+
+To login our account wee need a new @RequestMapping looking like this:
+
+```
+@RequestMapping("/loginInput")
+public String userLoginInput(@ModelAttribute LoginData login, Model model) {
+    for (User existingUser : users) {
+        if (existingUser.getEmail().equals(login.getLogEmail()) && existingUser.getPasswd().equals(login.getLogPasswd())){
+            model.addAttribute("firstname", existingUser.getFname());
+            model.addAttribute("lastname", existingUser.getLname());
+            return "welcome";
+        }
+    }
+    return "login";
+}
+```
+
+Let´s take a look at what this method is doing:
+
+1. It waits for a `/loginInput` post.
+
+2. It runs a loop for all of our users.
+
+3. Within the loop it checks if one of the user informations matches with the login data.
+
+4. If there was a matching user you get redirected to the welcome page and your name will be displayed as usual.
+
+***
+
+Ok that´s about it for the beginning, now you have a functional login / register page. 
+
+But were not done yet. Since this was just a short introduction how to make such a application, there are some bug fixes and improvements to be made, so let´s get right into it.
+
+# STEP 7: Bug fixes & improvements
+
+### Double-Check password on register
+
+1. Add password verification to register.html
+
+```
+<label for="passwd2">Verify password :</label> <br/>
+<input type="password" name="passwd2" id="passwd2"/> <br/>
+```
+
+2. Add the verification password to User class
+
+```
+package com.interns.simpleApp.model;
+
+public class User {
+    private String fname;
+    private String lname;
+    private String email;
+    private String passwd;
+    private String passwd2;
+    private String dob;
+    private String gender;
+
+    public User(String fname, String lname, String email, String passwd, String passwd2, String dob, String gender) {
+        this.fname = fname;
+        this.lname = lname;
+        this.email = email;
+        this.passwd = passwd;
+        this.passwd2 = passwd2;
+        this.dob = dob;
+        this.gender = gender;
+    }
+
+    public String getFname() {
+        return fname;
+    }
+    public void setFname(String fname) {
+        this.fname = fname;
+    }
+    public String getLname() {
+        return lname;
+    }
+    public void setLname(String lname) {
+        this.lname = lname;
+    }
+    public String getEmail() {
+        return email;
+    }
+    public void setEmail(String email) {
+        this.email = email;
+    }
+    public String getPasswd() {
+        return passwd;
+    }
+    public void setPasswd(String passwd) {
+        this.passwd = passwd;
+    }
+    public String getDob() {
+        return dob;
+    }
+    public void setDob(String dob) {
+        this.dob = dob;
+    }
+    public String getGender() {
+        return gender;
+    }
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+    public String getPasswd2() {
+        return passwd2;
+    }
+    public void setPasswd2(String passwd2) {
+        this.passwd2 = passwd2;
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "fname='" + fname + '\'' +
+                ", lname='" + lname + '\'' +
+                ", email='" + email + '\'' +
+                ", passwd='" + passwd + '\'' +
+                ", dob='" + dob + '\'' +
+                ", gender='" + gender + '\'' +
+                '}';
+    }
+}
+
+```
+
+3. Add the verification process to IndexController:
+
+```
+@RequestMapping("/registerInput")
+    public String userRegistrationInput(@ModelAttribute User user, Model model) {
+        if (!(user.getPasswd().equals(user.getPasswd2()))){
+            //PDM = Passwords Don´t Match
+            model.addAttribute("PDM", "Passwords don´t match");
+            return "register";
+        } else {
+            System.out.println(user.toString());
+            users[userNumber] = new User(user.getFname(),
+                    user.getLname(),
+                    user.getEmail(),
+                    user.getPasswd(),
+                    user.getPasswd2(),
+                    user.getDob(),
+                    user.getGender()
+            );
+            model.addAttribute("firstname", user.getFname());
+            model.addAttribute("lastname", user.getLname());
+            userNumber += 1;
+            return "welcome";
+        }
+    }
+```
+
+Let´s take a look at what it does:
+
+    1. The method checks if the two passwords DON´T match.
+
+    2. If the passwords don´t match you stay at the register page and get an error message (which we will implement next).
+
+    3. If none of the statements above are true and everything works you get redirected to welcome as usual.
+
+***
+
+4. Adding the error message to register
+
+Change the html tag to this (same as in welcome):
+
+```
+<html xmln:th=www.thymeleaf.org xmlns:xmln="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.w3.org/1999/xhtml" lang="en">
+```
+
+Add an error text:
+
+```
+<h3 th:text=${PDNM}>Passwords don´t match</h3>
+```
+
+Now if you try to register but enter 2 not equal passwords you should get an error message looking like this:
+
+<img width="300" alt="image" src="https://github.com/user-attachments/assets/00a698e3-aab4-4f44-821e-2d2807e2d53b">
+
+### Non optional and optional Data
+
+As you know you can enter your data in the registration form. But what if you don´t enter anything and try to login? Let´s fix it:
+
+##### 1. IndexController (non optional data):
+
+Here´s how it should look like (including password verification):
+
+```
+@RequestMapping("/registerInput")
+public String userRegistrationInput(@ModelAttribute User user, Model model) {
+    if(user.getFname().equals(null) ||
+            user.getLname().equals("") ||
+            user.getEmail().equals("") ||
+            user.getPasswd().equals("") ||
+            user.getPasswd2().equals("") ||
+            user.getDob().equals("")
+    ) {
+        //NOI = Non Optional Input
+        model.addAttribute("NOI", "Please fill all required fields!");
+        return "register";
+    } else if (!(user.getPasswd().equals(user.getPasswd2()))){
+        //PDM = Passwords Don´t Match
+        model.addAttribute("PDM", "Passwords don´t match!");
+        return "register";
+    } else {
+        System.out.println(user.toString());
+        users[userNumber] = new User(user.getFname(),
+                user.getLname(),
+                user.getEmail(),
+                user.getPasswd(),
+                user.getPassed2(),
+                user.getDob(),
+                user.getGender()
+        );
+        model.addAttribute("firstname", user.getFname());
+        model.addAttribute("lastname", user.getLname());
+        userNumber += 1;
+        return "welcome";
+    }
+}
+```
+Let´s take a look at what it does:
+
+> Basicallly it checks if any of the required information is null (so no input) and gives you an error if that´s the case.
+
+I chose gender to be an optional thing since we won´t really need it and also comes after password in the input form.
+
+##### 2. User class
+
+And don´t forget the message in register: <h3 th:text=${NOI}>Please fill all non-optional boxes</h3>
 
 
+##### 3. IndexController (optional data)
 
-REST COMING SOON ... (How should it look like ... )
+```
+@RequestMapping("/registerInput")
+public String userRegistrationInput(@ModelAttribute User user, Model model) {
+    if(user.getFname().equals("") ||
+            user.getLname().equals("") ||
+            user.getEmail().equals("") ||
+            user.getPasswd().equals("") ||
+            user.getPasswd2().equals("") ||
+            user.getDob().equals("")
+    ) {
+        //NOI = Non Optional Input
+        model.addAttribute("NOI", "Please fill all required fields!");
+        return "register";
+    } else if (!(user.getPasswd().equals(user.getPasswd2()))){
+        //PDM = Passwords Don´t Match
+        model.addAttribute("PDM", "Passwords don´t match!");
+        return "register";
+    } else {
+        if (user.getGender().equals("")){
+            users[userNumber] = new User(user.getFname(),
+                    user.getLname(),
+                    user.getEmail(),
+                    user.getPasswd(),
+                    user.getPasswd2(),
+                    user.getDob(),
+                    "Not given"
+            );
+        } else {
+            users[userNumber] = new User(user.getFname(),
+                    user.getLname(),
+                    user.getEmail(),
+                    user.getPasswd(),
+                    user.getPasswd2(),
+                    user.getDob(),
+                    user.getGender()
+            );
+        }
+        System.out.println(users[userNumber].toString());
+        model.addAttribute("firstname", user.getFname());
+        model.addAttribute("lastname", user.getLname());
+        userNumber += 1;
+        return "welcome";
+    }
+}
+```
+
+Let´s take a look at what it does:
+
+1. With our addittions it checks if you entered a gender
+
+2. If you did it calls our first constructor
+
+3. If you didn´t it calls our second constructor (which calls our first constructor)
 
 
+##### 4. Register
+
+Let your users know what information is optional by a small change in register html.
+
+<img width="300" alt="image" src="https://github.com/user-attachments/assets/1ac878c4-0156-44db-9445-e98a8a561681">
+
+And add a message so they know what´s the error:
+
+<h3 th:text=${NOI}>Please fill all non-optional boxes!</h3>
+
+##### 5. Result
+If you don´t enter all the non-optional data it should look like this:
+
+<img width="300" alt="image" src="https://github.com/user-attachments/assets/04b58da4-1b7e-4005-b89a-070d091a916a">
+
+And if you don´t enter a gender your terminal should look like this:
+
+<img width="300" alt="image" src="https://github.com/user-attachments/assets/c95570ee-4923-4daa-80ce-3268290d513a">
+
+<img width="800" alt="image" src="https://github.com/user-attachments/assets/9b525b23-89ff-4c66-b6df-dff6d66d6151">
+
+### Unique users
+
+Our next problem is about creating the exact account twice. The problem is that if you created the exact account more often and you tried to login you would just login the first account in our array. The solution is quite simple since there can´t be two equal emails.
+
+##### 1. IndexController
+
+Just add this to userRegistrationInput():
+
+```
+} else if (userNumber > 0) {
+    for (User userEmail : users){
+        if (userEmail.getEmail().equals(user.getEmail())){
+            //EAU = Email Already Used
+            model.addAttribute("EAU", "An account with this  email already exists!");
+            return "register";
+        }
+    }
+}
+```
+
+##### 2. Register
+
+Don´t forget the message:
+
+<h3 th:text=${EAU}>Email already used.</h3>
+
+### User limit
+
+As I already mentioned before there´s the problem that if you want to make more users than the users array long is, there will just be an error.
+
+##### 1. IndexController
+
+Just add this to userRegistrationInput():
+
+```
+} else if (userNumber > users.length) {
+    //ULR = User Limit Reache
+    model.addAttribute("ULR", "User limit reached!");
+    return "register";
+}
+```
+
+##### 2. Register
+
+Don´t forget the message:
+
+<h3 th:text=${ULR}>User limit reached</h3>
+
+***
+
+REST COMING SOON ...
+
+(more users than array?)
+(error when wrong input for login)
+(delete an account)
+-> (create a new account in the empty spot in the array after deleting an accout)
+("back to login"-button on welcome page)
+("clear input"-button on register / login page)
+("back to start"-button on register / login page)
+(check if you are older than 18 years)
+(min password length)
+(more errors in one register)
+
+
+(what if exact user twice? -> add username!)
+//Can´t have same email!
+
+(after login doesn´t really remember user)
+//No function where you need it yet
