@@ -129,7 +129,11 @@ It uses the Docker CLI command docker push to push the image tagged as ${{ env.R
 ## View your Package
 Go to your Github account and click on Packages, in there you should find the Package with the image we build in the previous guide.
 
+***
 
+## Find out more  
+Github Actions: https://docs.github.com/en/actions  
+Containers and VMs: https://www.freecodecamp.org/news/a-beginner-friendly-introduction-to-containers-vms-and-docker-79a9e3e119b
 
 
 
