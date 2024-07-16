@@ -145,6 +145,13 @@ It defines a Kubernetes Service named simpleapp of v1 API version. It specifies 
 The yaml file when ready
 ```
 
+***
+## Find out more
+**Kubernetes:** https://kubernetes.io/docs/concepts/overview/  
+**ArgoCD:** https://argo-cd.readthedocs.io/en/stable/  
+
+
+
 
 
 
