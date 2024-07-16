@@ -466,7 +466,7 @@ Here is how it should look like:
 
 And finally, that´s it for the register page.
 
-# STEP 5: Login page
+# Step 5: Login page
 
 Let´s sum up what we have done already:
 
@@ -570,7 +570,7 @@ Ok that´s about it for the beginning, now you have a functional login / registe
 
 But were not done yet. Since this was just a short introduction how to make such a application, there are some bug fixes and improvements to be made, so let´s get right into it.
 
-# STEP 6: Bug fixes & improvements
+# Step 6: Bug fixes & improvments
 
 ### Double-Check password on register
 
