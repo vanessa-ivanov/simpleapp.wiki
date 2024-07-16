@@ -49,5 +49,102 @@ that works for cmd
 1. Created new public repository and named it simpleapp-cd
 2. Create directory named SimpleApp
 3. Create deployment.yaml, ingress.yaml, kustomization.yaml, service.yaml inside the SimpleApp directory
+#### deployment.yaml
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: simpleapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: simpleapp
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+      - name: simpleapp
+        image: ghcr.io/vanessa-ivanov/simpleApp:latest
+        ports:
+            -containerPort: 8080
+        resources:
+          requests:
+            memory: 300Mi
+            cpu: 200m
+          limits:
+            memory: 600Mi
+            cpu: 500m
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 60
+          timeoutSeconds: 10
+```  
+In the deployment.yaml you specify how to deploy and manage a containerized application. It includes configuration details such as the container image, number of replicas, resource limits, environment variables, and other deployment-specific settings necessary for orchestrating the application on a Kubernetes cluster.
+#### ingress.yaml
+```
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: simpleapp-ingress
+  namespace: cdc-simpleapp-dev
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: simpleapp
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            app.kubernetes.io/name: simpleapp
+```  
+This ingress.yaml file defines a CiliumNetworkPolicy resource using the cilium.io/v2 API version. It specifies a network policy named simpleapp-ingress in the cdc-simpleapp-dev namespace. The policy allows inbound traffic (ingress) to endpoints (fromEndpoints) labeled with app.kubernetes.io/name: simpleapp, enabling communication only among endpoints within the same Kubernetes application (simpleapp).
+#### kustomization.yaml
+```
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+ - deployment.yaml
+ - service.yaml
+ - ingress.yaml
+
+namespace: cdc-simpleapp-dev
+
+commonLabels:
+  app.kubernetes.io/name: simpleapp
+  app.kubernetes.io/managed-by: ArgoCD
+```  
+It is used with Kubernetes and Kustomize to manage and customize Kubernetes resources. It typically includes directives for assembling and configuring Kubernetes manifests from multiple YAML files.   
+#### service.yaml
+```
+apiVersion: v1
+kind: Service
+metadata:
+  name: simpleapp
+spec:
+  selector:
+    app.kubernetes.io/name: simpleapp
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
+```  
+It defines a Kubernetes Service named simpleapp of v1 API version. It specifies that the service will route traffic to Pods with the label app.kubernetes.io/name: simpleapp. The service exposes port 8080 on the service's own cluster IP (port) and forwards that traffic to port 8080 on the Pods (targetPort), using the TCP protocol.
+
+***
+### appOfApps  
+1. Inside your repository create a new directory and name it appsOfApps and in appsOfApps create a directory named dev
+2. Inside dev create a new file called ApplicationSetDev.yaml
+```
+The yaml file when ready
+```
+
+
 
 
