@@ -855,22 +855,23 @@ Our next problem is about creating the exact account twice. The problem is that 
 Just add this to userRegistrationInput():
 
 ```
-} else if (userNumber > 0) {
-    for (User userEmail : users){
-        if (userEmail.getEmail().equals(user.getEmail())){
-            //EAU = Email Already Used
-            model.addAttribute("EAU", "An account with this  email already exists!");
-            return "register";
-        }
+for (int a = 0; a < userNumber; a++){
+    if (users[a].getEmail().equals(user.getEmail())){
+        //EAU = Email Already Used
+        model.addAttribute("EAU", "An account with this  email already exists!");
+        return "register";
     }
 }
 ```
+!ATTENTION: You don´t need an if because when there is no user yet, `userNumber` is 0, and 0 is not smaller than 0 and the statement is false. 
 
 ##### 2. Register
 
 Don´t forget the message:
 
+```
 <h3 th:text=${EAU}>Email already used.</h3>
+```
 
 ### User limit
 
@@ -892,22 +893,531 @@ Just add this to userRegistrationInput():
 
 Don´t forget the message:
 
+```
 <h3 th:text=${ULR}>User limit reached</h3>
+```
+
+### Login error for wrong input
+
+##### 1. IndexController
+
+Just add an error message to your loginInput()
+
+```
+    //NSA = No Such Account
+    model.addAttribute("NSA", "There is no such account!");
+```
+
+##### 2. Login
+
+Don´t forget the message:
+
+```
+<h3 th:text=${NSA}>No such account</h3>
+```
+
+### Upgrade to List
+
+All the time we used an array to store our users into. But now it´s time for an upgrade. Let´s delete our User array and replace it with an User LIST.
+
+But what exactly is a [list](https://www.ionos.at/digitalguide/websites/web-entwicklung/java-list/)? It´s basically an array but WAY more dynamic.
+
+##### 1. Initializing a list
+
+###### Here´s how you initialize it:
+
+```
+List<User> users2;
+users2 = new ArrayList<>();
+```
+
+> the user limit is locked to 2 for testing, feel free to change it
+
+###### Important Code:
+
+```
+for (User u : users) {
+
+}
+```
+
+> u gets the values of every list-item in a loop
+
+```
+if (users.size() +1 > maxUsers) {
+
+}
+```
+
+> users.size() = the size of the list
+
+> users.size() +1 because the size counts from 0 so you could create user0, 1, 2 and have 3 users even if you want just 2
+
+```
+users.add(new User(
+     user.getFname(),
+     user.getLname(),
+     user.getEmail(),
+     user.getPasswd(),
+     user.getPasswd2(),
+     user.getDob(),
+     user.getGender()
+));
+```
+> users.add(new User (...)) = add a new list-item (User)
+
+```
+System.out.println(users.get(users.size() -1).toString());
+```
+
+> users.get(users.size() -1) = get the last list-item (User)
+
+> users.size() -1 = a.e.: the list contains 5 users and it´s size is 5, but user5 is stored at index 4 since the list starts to count from 0.
+
+Here the full code:
+
+```
+package com.interns.simpleApp.controller;
+
+import com.interns.simpleApp.model.LoginData;
+import com.interns.simpleApp.model.User;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Controller
+public class IndexController {
+
+    int maxUsers = 2;
+    List<User> users = new ArrayList<>();
+
+    @GetMapping("/")
+    public String index() {
+        return "index";
+    }
+
+    @RequestMapping("/register")
+    public String userRegistration(){
+        return "register";
+    }
+
+    @RequestMapping("/registerInput")
+    public String userRegistrationInput(@ModelAttribute User user, Model model) {
+        if(user.getFname().isEmpty() ||
+                user.getLname().isEmpty()  ||
+                user.getEmail().isEmpty()  ||
+                user.getPasswd().isEmpty()  ||
+                user.getPasswd2().isEmpty()  ||
+                user.getDob().isEmpty()
+        ) {
+            //NOI = Non-Optional Input
+            model.addAttribute("NOI", "Please fill all non-optional boxes!");
+            return "register";
+        } else if (!(user.getPasswd().equals(user.getPasswd2()))) {
+            //PDM = Passwords Don´t Match
+            model.addAttribute("PDM", "Passwords don´t match!");
+            return "register";
+        }
+        for (User userEmail : users) {
+            if (userEmail.getEmail().equals(user.getEmail())) {
+                // EAU = Email Already Used
+                model.addAttribute("EAU", "An account with this email already exists!");
+                return "register";
+            }
+        }
+        if (users.size() +1 > maxUsers) {
+            //ULR = User Limit Reached
+            model.addAttribute("ULR", "User limit reached!");
+            return "register";
+        } else {
+            if (user.getGender().equals("")) {
+                users.add(new User(
+                        user.getFname(),
+                        user.getLname(),
+                        user.getEmail(),
+                        user.getPasswd(),
+                        user.getPasswd2(),
+                        user.getDob(),
+                        "Not given"
+                ));
+            } else {
+                users.add(new User(
+                        user.getFname(),
+                        user.getLname(),
+                        user.getEmail(),
+                        user.getPasswd(),
+                        user.getPasswd2(),
+                        user.getDob(),
+                        user.getGender()
+                ));
+            }
+        }
+        System.out.println(users.get(users.size() -1).toString());
+        model.addAttribute("firstname", user.getFname());
+        model.addAttribute("lastname", user.getLname());
+        return "welcome";
+    }
+
+
+    @RequestMapping("/loginInput")
+    public String userLoginInput(@ModelAttribute LoginData login, Model model) {
+        for (User userLogin : users) {
+            if (userLogin.getEmail().equals(login.getLogEmail()) && userLogin.getPasswd().equals(login.getLogPasswd())){
+                model.addAttribute("firstname", userLogin.getFname());
+                model.addAttribute("lastname", userLogin.getLname());
+                return "welcome";
+            }
+        }
+        //NSA = No Such Account
+        model.addAttribute("NSA", "No such account!");
+        return "login";
+    }
+
+    @RequestMapping("/login")
+    public String userLogin(){
+        return "login";
+    }
+}
+
+```
+
+### Upgrade to Methods
+
+Let´s take a look at the userRegistrationInput() -method. Pretty long isn´t it? How about we take the method and brake it into smaller methods which we just have to call them from our big method?
+
+```
+@RequestMapping("/registerInput")
+public String userRegistrationInput(@ModelAttribute User user, Model model) {
+    if (nonOptionalInputMissing(user)) {
+        //NOI = Non-Optional Input
+        model.addAttribute("NOI", "Please fill all non-optional boxes!");
+        return "register";
+    }
+    if  (passwordsDontMatch(user)){
+        //PDM = Passwords Don´t Match
+        model.addAttribute("PDM", "Passwords don´t match!");
+        return "register";
+    }
+    if (emailAlreadyUsed(user)) {
+        // EAU = Email Already Used
+        model.addAttribute("EAU", "An account with this email already exists!");
+        return "register";
+    }
+    if (userLimitReached()) {
+        //ULR = User Limit Reached
+        model.addAttribute("ULR", "User limit reached!");
+        return "register";
+    }
+    
+    addUser(user);
+    System.out.println(users.get(users.size() -1).toString());
+    model.addAttribute("firstname", user.getFname());
+    model.addAttribute("lastname", user.getLname());
+    return "welcome";
+}
+
+public boolean nonOptionalInputMissing(User user) {
+    return user.getFname().isEmpty() ||
+            user.getLname().isEmpty()  ||
+            user.getEmail().isEmpty()  ||
+            user.getPasswd().isEmpty()  ||
+            user.getPasswd2().isEmpty()  ||
+            user.getDob().isEmpty();
+}
+
+public boolean passwordsDontMatch(User user){
+    return (!(user.getPasswd().equals(user.getPasswd2())));
+}
+
+public boolean emailAlreadyUsed(User user){
+    for (User userEmail : users) {
+        return userEmail.getEmail().equals(user.getEmail());
+    }
+    return false;
+}
+
+public boolean userLimitReached(){
+    return users.size() +1 > maxUsers;
+}
+
+public boolean noGenderGiven(User user){
+    return user.getGender().isEmpty();
+}
+
+public void addUser(User user) {
+    if (noGenderGiven(user)) {
+        users.add(new User(user.getFname(), user.getLname(), user.getEmail(), user.getPasswd(), user.getPasswd2(), user.getDob(), "Not given"));
+    } else {
+        users.add(new User(user.getFname(), user.getLname(), user.getEmail(), user.getPasswd(), user.getPasswd2(), user.getDob(), user.getGender()));
+    }
+}
+```
+
+Well, now we have our code sorted (more or less), so let´s do the other methods as well.
+
+This is how the result should look like: 
+
+```
+package com.interns.simpleApp.controller;
+
+import com.interns.simpleApp.model.LoginData;
+import com.interns.simpleApp.model.User;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Controller
+public class IndexController {
+
+    int maxUsers = 2;
+    List<User> users = new ArrayList<>();
+
+    @GetMapping("/")
+    public String index() {
+        return "index";
+    }
+
+    @RequestMapping("/register")
+    public String userRegistration(){
+        return "register";
+    }
+
+    @RequestMapping("/registerInput")
+    public String userRegistrationInput(@ModelAttribute User user, Model model) {
+        if (nonOptionalInputMissing(user)) {
+            //NOI = Non-Optional Input
+            model.addAttribute("NOI", "Please fill all non-optional boxes!");
+            return "register";
+        }
+        if  (passwordsDontMatch(user)){
+            //PDM = Passwords Don´t Match
+            model.addAttribute("PDM", "Passwords don´t match!");
+            return "register";
+        }
+        if (emailAlreadyUsed(user)) {
+            // EAU = Email Already Used
+            model.addAttribute("EAU", "An account with this email already exists!");
+            return "register";
+        }
+        if (userLimitReached()) {
+            //ULR = User Limit Reached
+            model.addAttribute("ULR", "User limit reached!");
+            return "register";
+        }
+
+        addUser(user);
+        System.out.println(users.get(users.size() -1).toString());
+        model.addAttribute("firstname", user.getFname());
+        model.addAttribute("lastname", user.getLname());
+        return "welcome";
+    }
+
+    public boolean nonOptionalInputMissing(User user) {
+        return user.getFname().isEmpty() ||
+                user.getLname().isEmpty()  ||
+                user.getEmail().isEmpty()  ||
+                user.getPasswd().isEmpty()  ||
+                user.getPasswd2().isEmpty()  ||
+                user.getDob().isEmpty();
+    }
+
+    public boolean passwordsDontMatch(User user){
+        return (!(user.getPasswd().equals(user.getPasswd2())));
+    }
+
+    public boolean emailAlreadyUsed(User user){
+        for (User userEmail : users) {
+            return userEmail.getEmail().equals(user.getEmail());
+        }
+        return false;
+    }
+
+    public boolean userLimitReached(){
+        return users.size() +1 > maxUsers;
+    }
+
+    public boolean noGenderGiven(User user){
+        return user.getGender().isEmpty();
+    }
+
+    public void addUser(User user) {
+        if (noGenderGiven(user)) {
+            users.add(new User(user.getFname(), user.getLname(), user.getEmail(), user.getPasswd(), user.getPasswd2(), user.getDob(), "Not given"));
+        } else {
+            users.add(new User(user.getFname(), user.getLname(), user.getEmail(), user.getPasswd(), user.getPasswd2(), user.getDob(), user.getGender()));
+        }
+    }
+
+    @RequestMapping("/loginInput")
+    public String userLoginInput(@ModelAttribute LoginData login, Model model) {
+        for (User userLogin : users) {
+            if (successfulLogin(login, userLogin)){
+                model.addAttribute("firstname", userLogin.getFname());
+                model.addAttribute("lastname", userLogin.getLname());
+                return "welcome";
+            }
+        }
+        //NSA = No Such Account
+        model.addAttribute("NSA", "No such account!");
+        return "login";
+    }
+
+    public boolean successfulLogin(LoginData login, User userLogin){
+        return userLogin.getEmail().equals(login.getLogEmail()) && userLogin.getPasswd().equals(login.getLogPasswd());
+    }
+
+    @RequestMapping("/login")
+    public String userLogin(){
+        return "login";
+    }
+}
+```
+
+### Delete existing account
+
+Ok we can crate accounts which is totally fine, but what if we don´t want / need an account anymore and want to delete it?
+
+##### 1. IndexController
+
+To delete an existing account we have to create a new method:
+
+```
+@RequestMapping("/deleteAccount")
+public String deleteAccount(String passwd, Model model){
+    System.out.println(activeUser);
+    if (passwd.equals(activeUser.getPasswd())){
+        users.remove(activeUser);
+        model.addAttribute("DS", "Deletion successful!");
+        return "register";
+    }
+    model.addAttribute("firstname", activeUser.getFname());
+    model.addAttribute("lastname", activeUser.getLname());
+    model.addAttribute("DF", "Check password!");
+    return "welcome";
+}
+```
+
+I also added a new static variable called `activeUser` so the programm actually remembers which user is logged in.
+
+You have to inizialize it at the very top of the controller (right under our list) and it´s value is set at the end of userRegistrationInput() and loginInput():
+
+```
+@RequestMapping("/registerInput")
+public String userRegistrationInput(@ModelAttribute User user, Model model) {
+    if (nonOptionalInputMissing(user)) {
+        //NOI = Non-Optional Input
+        model.addAttribute("NOI", "Please fill all non-optional boxes!");
+        return "register";
+    }
+    if  (passwordsDontMatch(user)){
+        //PDM = Passwords Don´t Match
+        model.addAttribute("PDM", "Passwords don´t match!");
+        return "register";
+    }
+    if (emailAlreadyUsed(user)) {
+        // EAU = Email Already Used
+        model.addAttribute("EAU", "An account with this email already exists!");
+        return "register";
+    }
+    if (userLimitReached()) {
+        //ULR = User Limit Reached
+        model.addAttribute("ULR", "User limit reached!");
+        return "register";
+    }
+
+    addUser(user);
+    System.out.println(users.get(users.size() -1).toString());
+    model.addAttribute("firstname", user.getFname());
+    model.addAttribute("lastname", user.getLname());
+    activeUser = user;
+    return "welcome";
+}
+``` 
+
+```
+@RequestMapping("/loginInput")
+public String userLoginInput(@ModelAttribute LoginData login, Model model) {
+    for (User userLogin : users) {
+        if (successfulLogin(login, userLogin)){
+            model.addAttribute("firstname", userLogin.getFname());
+            model.addAttribute("lastname", userLogin.getLname());
+            activeUser = userLogin;
+            return "welcome";
+        }
+    }
+    //NSA = No Such Account
+    model.addAttribute("NSA", "No such account!");
+    return "login";
+}
+```
+
+!ATTENTION: Now it´s important that you don´t just click the arrow in your browser to go back since this also undos the deletion. We will handle it in the next Step.
+
+### Adding navigation buttons
+
+##### 1. IndexController
+
+Well that´s quiet simple. Just add this method:
+
+```
+@RequestMapping("/index")
+public String navigateToIndex() {
+    return "index";
+}
+```
+
+"But what about navigating to login and register, don´t we need a method for them as well?". Yes, but no. We NEED a method for each of them, but remember the starting page where you can choose from wether you want to login or register? Let´s use those methods.
+
+##### 2. Adding buttons to html
+
+To register:
+
+```
+<form action="register" method="post">
+    <button type="submit">Register</button>
+</form>
+```
+
+To login:
+
+```
+<form action="login" method="post">
+    <button type="submit">Login</button>
+<form>
+```
+
+To start:
+
+```
+<form action="index" method="post">
+    <button type="submit">Back to start</button>
+</form>
+```
+
+### Adding clear buttons
+
+
 
 ***
 
 REST COMING SOON ...
 
-(more users than array?)
-(error when wrong input for login)
-(delete an account)
--> (create a new account in the empty spot in the array after deleting an accout)
-("back to login"-button on welcome page)
 ("clear input"-button on register / login page)
-("back to start"-button on register / login page)
+
 (check if you are older than 18 years)
 (min password length)
-(more errors in one register)
+(non-optional input for login)
+(change email after login)
 
 
 (what if exact user twice? -> add username!)
