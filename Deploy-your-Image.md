@@ -138,7 +138,7 @@ spec:
 It defines a Kubernetes Service named simpleapp of v1 API version. It specifies that the service will route traffic to Pods with the label app.kubernetes.io/name: simpleapp. The service exposes port 8080 on the service's own cluster IP (port) and forwards that traffic to port 8080 on the Pods (targetPort), using the TCP protocol.
 
 ***
-### appOfApps  
+### appsOfApps  
 1. Inside your repository create a new directory and name it appsOfApps and in appsOfApps create a directory named dev
 2. Inside dev create a new file called ApplicationSetDev.yaml
 ```
