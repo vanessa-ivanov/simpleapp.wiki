@@ -769,8 +769,11 @@ I chose gender to be an optional thing since we won´t really need it and also c
 
 ##### 2. User class
 
-And don´t forget the message in register: <h3 th:text=${NOI}>Please fill all non-optional boxes</h3>
+And don´t forget the message in register: 
 
+```
+<h3 th:text=${NOI}>Please fill all non-optional boxes</h3>
+```
 
 ##### 3. IndexController (optional data)
 
@@ -1090,7 +1093,7 @@ public class IndexController {
 
 ```
 
-### Upgrade to Methods
+### Upgrade to methods
 
 Let´s take a look at the userRegistrationInput() -method. Pretty long isn´t it? How about we take the method and brake it into smaller methods which we just have to call them from our big method?
 
