@@ -414,7 +414,7 @@ Now if you register a new user will be created and the user number goes up by +1
 
 I have to mention if you want to create 11 users (which is simply not possible when the array length is only 10) you will just get an ArrayIndexOutOfBoundException, but we will fix that later.
 
-#### Bring the user input back to HTML with Thymeleaf
+##### Bring the user input back to HTML with Thymeleaf
 
 Ok this is more of an optional thing but it´s a really cool feature so I´ll explain it here.
 
@@ -484,7 +484,9 @@ Let´s sum up what we have done already:
 
 As you can see there are many things you have to do so you can register a new account, but how can you access your account after it has been created? That´s what leads us to the login.
 
-1. The login page is basically the same as the register page but much more simple. To login your accout you will just need to enter your email and your password. (that´s what your body should look like):
+##### Login
+
+The login page is basically the same as the register page but much more simple. To login your accout you will just need to enter your email and your password. (that´s what your body should look like):
 
 ```
 <body>
@@ -499,7 +501,9 @@ As you can see there are many things you have to do so you can register a new ac
 </body>
 ```
 
-2. Before we take a look at the IndexController let´s create a new LoginData class in the model package:
+##### LoginData Class
+
+Before we take a look at the IndexController let´s create a new LoginData class in the model package:
 
 <img width="200" alt="image" src="https://github.com/user-attachments/assets/0eed397a-e775-4046-868c-0a34fb1a6bf6">
 
@@ -532,7 +536,7 @@ public class LoginData {
 
 As you might see most of the methods are not used and you could delete them. I won´t delete them now since we might need them later.
 
-3. Now the IndexController
+##### IndexController
 
 To login our account wee need a new @RequestMapping looking like this:
 
@@ -1406,22 +1410,508 @@ To start:
 
 ### Adding clear buttons
 
+##### 1. IndexController
 
+We don´t actually need a new method for clearing the input. We can just use the login / register -method from the beginning since this simply reloads the page and the input will be deleted.
+
+##### 2. Adding buttons to html
+
+Clear Register:
+
+```
+<form action="register" method="post">
+    <button type="submit">Clear</button>
+</form>
+```
+
+Clear Login:
+
+```
+<form action="login" method="post">
+    <button type="submit">Clear</button>
+</form>
+```
+
+### Min user age 
+
+###### 1. IndexController
+
+Add a new requirement and method:
+
+```
+if (userToYoung(user)){
+    model.addAttribute("TY", "You have to be at least 18 years old!");
+    return "register";
+}
+```
+
+```
+public boolean toYoung(User user){
+    String[] DMY = user.getDob().split("-");
+    Date dob = new Date(Integer.parseInt(DMY[0]), Integer.parseInt(DMY[1]), Integer.parseInt(DMY[2]));
+    return (LocalDate.now().getYear() - dob.getYear() < 18);
+}
+```
+
+##### 2. Register
+
+Don´t forget the message:
+
+```
+<h3 th:text=${TY}>You have to be at least 18 years old!</h3>
+```
 
 ***
 
-REST COMING SOON ...
+### The end
 
-("clear input"-button on register / login page)
+Well, that´s about it. Now we have a fully functional login / register page. There are indeed some additions you could make but we will ignore them for now.
 
-(check if you are older than 18 years)
-(min password length)
-(non-optional input for login)
-(change email after login)
+Additions:
+
+> (min password length)
+
+> (non-optional input for login)
+
+> (change email after login)
+
+Here´s the final code:
+
+#### IndexController:
+
+```
+package com.interns.simpleApp.controller;
+
+import com.interns.simpleApp.model.LoginData;
+import com.interns.simpleApp.model.User;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+@Controller
+public class IndexController {
+
+    int maxUsers = 2;
+    List<User> users = new ArrayList<>();
+    User activeUser;
+
+    @GetMapping("/")
+    public String index() {
+        return "index";
+    }
+
+    @RequestMapping("/register")
+    public String userRegistration() {
+        return "register";
+    }
+
+    @RequestMapping("/registerInput")
+    public String userRegistrationInput(@ModelAttribute User user, Model model) {
+        if (nonOptionalInputMissing(user)) {
+            //NOI = Non-Optional Input
+            model.addAttribute("NOI", "Please fill all non-optional boxes!");
+            return "register";
+        }
+        if  (passwordsDontMatch(user)) {
+            //PDM = Passwords Don´t Match
+            model.addAttribute("PDM", "Passwords don´t match!");
+            return "register";
+        }
+        if (emailAlreadyUsed(user)) {
+            // EAU = Email Already Used
+            model.addAttribute("EAU", "An account with this email already exists!");
+            return "register";
+        }
+        if (userToYoung(user)){
+            model.addAttribute("TY", "You have to be at least 18 years old!");
+            return "register";
+        }
+        if (userLimitReached()) {
+            //ULR = User Limit Reached
+            model.addAttribute("ULR", "User limit reached!");
+            return "register";
+        }
+
+        addUser(user);
+        System.out.println(users.get(users.size() -1).toString());
+        model.addAttribute("firstname", user.getFname());
+        model.addAttribute("lastname", user.getLname());
+        activeUser = user;
+        return "welcome";
+    }
+
+    public boolean nonOptionalInputMissing(User user) {
+        return user.getFname().isEmpty() ||
+                user.getLname().isEmpty()  ||
+                user.getEmail().isEmpty()  ||
+                user.getPasswd().isEmpty()  ||
+                user.getPasswd2().isEmpty()  ||
+                user.getDob().isEmpty();
+    }
+
+    public boolean passwordsDontMatch(User user) {
+        return (!(user.getPasswd().equals(user.getPasswd2())));
+    }
+
+    public boolean emailAlreadyUsed(User user) {
+        for (User userEmail : users) {
+            return userEmail.getEmail().equals(user.getEmail());
+        }
+        return false;
+    }
+
+    public boolean userLimitReached() {
+        return users.size() +1 > maxUsers;
+    }
+
+    public boolean userToYoung(User user){
+        String[] YDM = user.getDob().split("-");
+        Date dob = new Date(Integer.parseInt(YDM[0]), Integer.parseInt(YDM[1]), Integer.parseInt(YDM[2]));
+        return (LocalDate.now().getYear() - dob.getYear() < 18);
+    }
+
+    public boolean noGenderGiven(User user) {
+        return user.getGender().isEmpty();
+    }
+
+    public void addUser(User user) {
+        if (noGenderGiven(user)) {
+            users.add(new User(user.getFname(), user.getLname(), user.getEmail(), user.getPasswd(), user.getPasswd2(), user.getDob(), "Not given"));
+        } else {
+            users.add(new User(user.getFname(), user.getLname(), user.getEmail(), user.getPasswd(), user.getPasswd2(), user.getDob(), user.getGender()));
+        }
+    }
+
+    @RequestMapping("/loginInput")
+    public String userLoginInput(@ModelAttribute LoginData login, Model model) {
+        for (User userLogin : users) {
+            if (successfulLogin(login, userLogin)) {
+                model.addAttribute("firstname", userLogin.getFname());
+                model.addAttribute("lastname", userLogin.getLname());
+                activeUser = userLogin;
+                return "welcome";
+            }
+        }
+        //NSA = No Such Account
+        model.addAttribute("NSA", "No such account!");
+        return "login";
+    }
+
+    public boolean successfulLogin(LoginData login, User userLogin) {
+        return userLogin.getEmail().equals(login.getLogEmail()) && userLogin.getPasswd().equals(login.getLogPasswd());
+    }
+
+    @RequestMapping("/login")
+    public String userLogin() {
+        return "login";
+    }
+
+    @RequestMapping("/deleteAccount")
+    public String deleteAccount(String passwd, Model model) {
+        System.out.println(activeUser);
+        if (passwd.equals(activeUser.getPasswd())) {
+            users.remove(activeUser);
+            model.addAttribute("DS", "Account deleted successfully");
+            return "register";
+        }
+        model.addAttribute("firstname", activeUser.getFname());
+        model.addAttribute("lastname", activeUser.getLname());
+        model.addAttribute("DF", "Check password!");
+        return "welcome";
+    }
+
+    @RequestMapping("/index")
+    public String navigateToIndex() {
+        return "index";
+    }
+}
+```
+
+#### LoginData:
+
+```
+package com.interns.simpleApp.model;
+
+public class LoginData {
+    private String logEmail;
+    private String logPasswd;
+
+    public LoginData(String logEmail, String logPasswd) {
+        this.logEmail = logEmail;
+        this.logPasswd = logPasswd;
+    }
+
+    public String getLogEmail() {
+        return logEmail;
+    }
+    public void setLogEmail(String logEmail) {
+        this.logEmail = logEmail;
+    }
+    public String getLogPasswd() {
+        return logPasswd;
+    }
+    public void setLogPasswd(String logPasswd) {
+        this.logPasswd = logPasswd;
+    }
+}
+```
+
+User:
+
+```
+package com.interns.simpleApp.model;
+
+#### public class User {
+    private String fname;
+    private String lname;
+    private String email;
+    private String passwd;
+    private String passwd2;
+    private String dob;
+    private String gender;
+
+    public User(String fname, String lname, String email, String passwd, String passwd2, String dob, String gender) {
+        this.fname = fname;
+        this.lname = lname;
+        this.email = email;
+        this.passwd = passwd;
+        this.passwd2 = passwd2;
+        this.dob = dob;
+        this.gender = gender;
+    }
+
+    public String getFname() {
+        return fname;
+    }
+    public void setFname(String fname) {
+        this.fname = fname;
+    }
+    public String getLname() {
+        return lname;
+    }
+    public void setLname(String lname) {
+        this.lname = lname;
+    }
+    public String getEmail() {
+        return email;
+    }
+    public void setEmail(String email) {
+        this.email = email;
+    }
+    public String getPasswd() {
+        return passwd;
+    }
+    public void setPasswd(String passwd) {
+        this.passwd = passwd;
+    }
+    public String getDob() {
+        return dob;
+    }
+    public void setDob(String dob) {
+        this.dob = dob;
+    }
+    public String getGender() {
+        return gender;
+    }
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+    public String getPasswd2() {
+        return passwd2;
+    }
+    public void setPasswd2(String passwd2) {
+        this.passwd2 = passwd2;
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "fname='" + fname + '\'' +
+                ", lname='" + lname + '\'' +
+                ", email='" + email + '\'' +
+                ", passwd='" + passwd + '\'' +
+                ", dob='" + dob + '\'' +
+                ", gender='" + gender + '\'' +
+                '}';
+    }
+}
+```
+
+SimpleAppApplication:
+
+```
+#### package com.interns.simpleApp;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class SimpleAppApplication {
+	public static void main(String[] args) {
+		SpringApplication.run(SimpleAppApplication.class, args);
+	}
 
 
-(what if exact user twice? -> add username!)
-//Can´t have same email!
+}
+```
 
-(after login doesn´t really remember user)
-//No function where you need it yet
+#### index.html:
+
+```
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>index</title>
+</head>
+<body>
+<h1>Login or create a new account</h1>
+
+<form action="register" method="post">
+    <button type="submit">Register</button>
+</form>
+<form action="login" method="post">
+    <button type="submit">Login</button>
+</form>
+
+</body>
+</html>
+```
+
+#### login.html:
+
+```
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <title>login</title>
+</head>
+<body>
+<h1>Login an existing account</h1>
+<form action="loginInput" method="post">
+    <label for="logEmail">Email :</label> <br/>
+    <input type="email" name="logEmail" id="logEmail"/> <br/>
+
+    <label for="logPasswd">Password :</label> <br/>
+    <input type="password" name="logPasswd" id="logPasswd"/> <br/>
+    <button type="submit">Login</button>
+</form>
+<form action="login" method="post">
+    <button type="submit">Clear</button>
+</form>
+    <h3 th:text=${NSA}>No such account</h3>
+    <p/>
+    <h3>Don´t have an account?</h3>
+    <form action="register" method="post">
+        <button type="submit">Register</button>
+    </form>
+    <h3>or</h3>
+    <form action="index" method="post">
+        <button type="submit">Back to start</button>
+    </form>
+</body>
+</html>
+```
+
+#### register.html:
+
+```
+<!DOCTYPE html>
+<html xmln:th=www.thymeleaf.org xmlns:xmln="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>register</title>
+</head>
+<body>
+    <h1>Create a new account</h1>
+    <form action="registerInput" method="post">
+        <label for="fname">First name :</label> <br/>
+        <input type="text" name="fname" id="fname"/> <br/>
+
+        <label for="lname">Last name :</label> <br/>
+        <input type="text" name="lname" id="lname"/> <br/>
+
+        <label for="email">Email :</label> <br/>
+        <input type="email" name="email" id="email"/> <br/>
+
+        <label for="dob">DoB :</label> <br/>
+        <input type="date" name="dob" id="dob"/> <br/>
+
+        <label for="passwd">Password :</label> <br/>
+        <input type="password" name="passwd" id="passwd"/> <br/>
+
+        <label for="passwd2">Verify password :</label> <br/>
+        <input type="password" name="passwd2" id="passwd2"/> <br/>
+
+        <label for="gender">Gender (OPTIONAL):</label> <br/>
+        <select name="gender" id="gender">
+            <option value=""></option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+        </select> <br/>
+        <button type="submit">Register</button>
+    </form>
+    <form action="register" method="post">
+        <button type="submit">Clear</button>
+    </form>
+    <h3 th:text=${PDM}>Passwords don´t match</h3>
+    <h3 th:text=${NOI}>Non-optional input</h3>
+    <h3 th:text=${EAU}>Email already used</h3>
+    <h3 th:text=${ULR}>User limit reached</h3>
+    <h3 th:text=${DS}>Account deleted successfully</h3>
+    <h3 th:text=${TY}>You have to be at least 18 years old!</h3>
+    <p/>
+    <h3>Already have an account?</h3>
+    <form action="login" method="post">
+        <button type="submit">Login</button>
+    </form>
+    <h3>or</h3>
+    <form action="index" method="post">
+        <button type="submit">Back to start</button>
+    </form>
+</body>
+</html>
+```
+
+#### welcome.html:
+
+```
+<!DOCTYPE html>
+<html xmln:th=www.thymeleaf.org xmlns:xmln="http://www.w3.org/1999/xhtml"
+      xmlns:th="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>welcome</title>
+</head>
+<body>
+    <h4>Welcome user:</h4>
+    <h4 th:text=${firstname}>firstname</h4>
+    <h4 th:text=${lastname}>lastname</h4>
+
+    <form action="deleteAccount" method="post">
+        <label for="passwd">Password :</label> <br/>
+        <input type="password" name="passwd" id="passwd"/> <br/>
+
+        <button type="submit">Delete Account</button>
+    </form>
+    <h3 th:text=${DF}>Check password!</h3>
+    <p/>
+    <form action="register" method="post">
+        <button type="submit">Back to registration</button>
+    </form>
+    <form action="login" method="post">
+        <button type="submit">Back to login</button>
+    </form>
+</body>
+</html>
+```
