@@ -1437,7 +1437,7 @@ Clear Login:
 
 ### Min user age 
 
-###### 1. IndexController
+##### 1. IndexController
 
 Add a new requirement and method:
 
