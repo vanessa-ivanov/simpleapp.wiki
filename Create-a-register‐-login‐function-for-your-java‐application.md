@@ -566,7 +566,7 @@ Ok that´s about it for the beginning, now you have a functional login / registe
 
 But were not done yet. Since this was just a short introduction how to make such a application, there are some bug fixes and improvements to be made, so let´s get right into it.
 
-# STEP 7: Bug fixes & improvements
+# STEP 6: Bug fixes & improvements
 
 ### Double-Check password on register
 
