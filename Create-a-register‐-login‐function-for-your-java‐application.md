@@ -1,6 +1,6 @@
 # Step 1: Creating a index page
 
-1. Create a new html file (index.html) in ./src/main/resources/templates (you can also alredy create a register and a login file if you want to)
+1. Create a new html file (index.html) in ./src/main/resources/templates (you can also already create a register and a login file if you want to)
 
 2. To make two buttons to choose if you want to login or register use the `form` and the `button` -tag in the body. When you are done, it should look something like this: 
 
