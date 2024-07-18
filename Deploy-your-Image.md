@@ -143,6 +143,65 @@ spec:
 It defines a Kubernetes Service named simpleapp of v1 API version. It specifies that the service will route traffic to Pods with the label app.kubernetes.io/name: simpleapp. The service exposes port 8080 on the service's own cluster IP (port) and forwards that traffic to port 8080 on the Pods (targetPort), using the TCP protocol.
 
 ***
+### Deploy your application without ArgoCD
+#### apply deployment.yaml
+```
+kubectl apply -f deployment.yaml -n <your namespace>
+kubectl get pods -n <your namespace>
+```  
+If your deployment.yaml is correct, then your application should have started running on a pod.
+  
+#### Create curl pod
+If you want to test your application inside the cluster you should create a curl pod.
+**definition.yaml**  
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mycurlpod
+  labels:
+    app: curl
+spec:
+  containers:
+  - name: mycurlcontainer
+    image: curlimages/curl
+    command: ["sh"]
+    stdin: true
+    tty: true
+    resources:
+      requests:
+        memory: "128Mi"
+        cpu: "50m"
+      limits:
+        memory: "256Mi"
+        cpu: "100m"
+```  
+**Apply the definition.yaml file**  
+```
+kubectl apply -f definition.yaml -n <your namespace>
+kubectl get pods -n <your namespace>
+```  
+Now you should have created a curl pod named mycurlpod. 
+**Switch to the shell of the pod**  
+````
+kubectl exec -it mycurlpod -n <your namespace> -- sh
+```
+**Inside the shell**
+´´´
+curl simpleapp:8080
+´´´  
+or  
+´´´
+curl 10.1.1.117:8080/hello
+´´´
+if you receive "Hello World!~ $ " as an answer it is working.
+#### httproute 
+**Apply httproute.yaml and ingress.yaml**
+```
+kubectl apply -f definition.yaml -n <your namespace>
+```
+
+***
 ### appsOfApps  
 1. Inside your repository create a new directory and name it appsOfApps and in appsOfApps create a directory named dev
 2. Inside dev create a new file called ApplicationSetDev.yaml
