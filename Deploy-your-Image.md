@@ -44,7 +44,7 @@ check if you can access it:
 set KUBECONFIG=cdc-simpleapp-dev-nsadmin.kubeconfig
 kubectl get pods -n cdc-simpleapp-dev
 ```
-that works for cmd
+that works for cmd or powershell  
 ### Creating new repository
 1. Created new public repository and named it simpleapp-cd
 2. Create directory named SimpleApp
@@ -205,7 +205,8 @@ kubectl apply -f service.yaml -n <your namespace>
 Now you should be able to access your application from the browser
 
 ***
-### appsOfApps  
+### Deploy your application with ArgoCD
+#### appsOfApps  
 1. Inside your repository create a new directory and name it appsOfApps and in appsOfApps create a directory named dev
 2. Inside dev create a new file called ApplicationSetDev.yaml
 ```
