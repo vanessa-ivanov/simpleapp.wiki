@@ -182,26 +182,26 @@ kubectl apply -f definition.yaml -n <your namespace>
 kubectl apply -f service.yaml -n <your namespace>
 kubectl get pods -n <your namespace>
 ```  
-Now you should have created a curl pod named mycurlpod. 
+Now you should have created a curl pod named mycurlpod.   
 **Switch to the shell of the pod**  
-````
+```
 kubectl exec -it mycurlpod -n <your namespace> -- sh
 ```
-**Inside the shell**
-´´´
+**Inside the shell**  
+```
 curl simpleapp:8080
-´´´  
-or  
-´´´
+```   
+or    
+```
 curl 10.1.1.117:8080/hello
-´´´
-if you receive "Hello World!~ $ " as an answer it is working.
-#### httproute 
-**Apply httproute.yaml and ingress.yaml**
+```  
+if you receive "Hello World!~ $ " as an answer it is working.  
+#### httproute   
+**Apply httproute.yaml and ingress.yaml**  
 ```
 kubectl apply -f httproute.yaml -n <your namespace>
 kubectl apply -f service.yaml -n <your namespace>
-```
+```  
 Now you should be able to access your application from the browser
 
 ***
