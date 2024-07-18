@@ -176,9 +176,10 @@ spec:
         memory: "256Mi"
         cpu: "100m"
 ```  
-**Apply the definition.yaml file**  
+**Apply the definition.yaml file and service.yaml**  
 ```
 kubectl apply -f definition.yaml -n <your namespace>
+kubectl apply -f service.yaml -n <your namespace>
 kubectl get pods -n <your namespace>
 ```  
 Now you should have created a curl pod named mycurlpod. 
@@ -198,8 +199,10 @@ if you receive "Hello World!~ $ " as an answer it is working.
 #### httproute 
 **Apply httproute.yaml and ingress.yaml**
 ```
-kubectl apply -f definition.yaml -n <your namespace>
+kubectl apply -f httproute.yaml -n <your namespace>
+kubectl apply -f service.yaml -n <your namespace>
 ```
+Now you should be able to access your application from the browser
 
 ***
 ### appsOfApps  
