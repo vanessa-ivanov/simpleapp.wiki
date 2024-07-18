@@ -99,28 +99,33 @@ spec:
     matchLabels:
       app.kubernetes.io/name: simpleapp
   ingress:
-    - fromEndpoints:
-        - matchLabels:
-            app.kubernetes.io/name: simpleapp
+    - fromEntities:
+        - ingress
 ```  
 This ingress.yaml file defines a CiliumNetworkPolicy resource using the cilium.io/v2 API version. It specifies a network policy named simpleapp-ingress in the cdc-simpleapp-dev namespace. The policy allows inbound traffic (ingress) to endpoints (fromEndpoints) labeled with app.kubernetes.io/name: simpleapp, enabling communication only among endpoints within the same Kubernetes application (simpleapp).
-#### kustomization.yaml
+#### httproute.yaml
 ```
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-
-resources:
- - deployment.yaml
- - service.yaml
- - ingress.yaml
-
-namespace: cdc-simpleapp-dev
-
-commonLabels:
-  app.kubernetes.io/name: simpleapp
-  app.kubernetes.io/managed-by: ArgoCD
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: HTTPRoute
+metadata:
+  name: simpleapp
+  namespace: cdc-simpleapp-dev
+spec:
+  parentRefs:
+  - name: gateway-cdc-dev-01
+    namespace: gateway
+  hostnames:
+  - simpleapp.dev.at.cloud.inside
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backendRefs:
+    - name: simpleapp
+      port: 8080
 ```  
-It is used with Kubernetes and Kustomize to manage and customize Kubernetes resources. It typically includes directives for assembling and configuring Kubernetes manifests from multiple YAML files.   
+The httproute.yaml file is used in Kubernetes to define HTTP routing rules for services, specifying how HTTP traffic should be directed based on various conditions such as hostnames and paths. This configuration enables granular control over routing, allowing different requests to be routed to appropriate backends within the cluster.
 #### service.yaml
 ```
 apiVersion: v1
