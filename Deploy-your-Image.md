@@ -210,7 +210,44 @@ Now you should be able to access your application from the browser
 1. Inside your repository create a new directory and name it appsOfApps and in appsOfApps create a directory named dev
 2. Inside dev create a new file called ApplicationSetDev.yaml
 ```
-The yaml file when ready
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: cdc-simpleapp-dev-apps
+  namespace: argocd
+spec:
+  syncPolicy:
+    preserveResourcesOnDeletion: true
+  generators:
+    - matrix:
+        generators:
+          - list:
+              elements:
+                - environment: dev
+                  cluster: cdc-dev-02
+                  namespace: cdc-simpleapp-dev
+          - git:
+              repoURL: https://github.com/vanessa-ivanov/simpleapp-cd.git
+              revision: main
+              directories:
+                - path: "apps/base/*"
+  template:
+    metadata:
+      name: '{{path.basename}}-{{environment}}-{{cluster}}'
+      labels:
+        app.kubernetes.io/component: '{{path.basename}}'
+        environment: '{{environment}}'
+    spec:
+      project: cdc-simpleapp
+      source:
+        repoURL: https://github.com/vanessa-ivanov/simpleapp-cd.git
+        targetRevision: main
+        path: 'apps/base/{{path.basename}}'
+      destination:
+        name: '{{cluster}}'
+        namespace: '{{namespace}}'
+      syncPolicy:
+        automated: {}
 ```
 
 ***
