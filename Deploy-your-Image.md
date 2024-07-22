@@ -80,7 +80,7 @@ spec:
             cpu: 500m
         readinessProbe:
           httpGet:
-            path: /health
+            path: /hello
             port: 8080
           initialDelaySeconds: 5
           periodSeconds: 60
@@ -112,7 +112,7 @@ metadata:
   namespace: cdc-simpleapp-dev
 spec:
   parentRefs:
-  - name: gateway-cdc-dev-01
+  - name: gateway-cdc-dev-02
     namespace: gateway
   hostnames:
   - simpleapp.dev.at.cloud.inside
